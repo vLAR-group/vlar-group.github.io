@@ -1,0 +1,545 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#ffffff">
+<title>VibeShaping · Visual-Physical 3D Scene Reconstruction from a Single Image</title>
+<!-- Layout and base styles adapted from https://vlar-group.github.io/FoundSurface.html -->
+<style>
+:root{
+  --brand-gradient:linear-gradient(100deg, #fd4dc8 0%, #fd4dc8 12%, #08a1d3 88%);
+  --accent-start:#db59ca; --accent-end:#08a1d3;
+  --ink:#172f36; --muted:#68797e; --blue:#2865db; --green:#12a383;
+  --line:#e0e7e6; --paper:#fff; --card:#ffffff;
+  --gradient:linear-gradient(100deg,var(--accent-start) 0%,var(--accent-end) 82%);
+  color:var(--ink); background:var(--paper);
+  font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",Arial,sans-serif;
+  scroll-behavior:smooth; scroll-padding-top:86px;
+}
+*{box-sizing:border-box}
+body{margin:0;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,p,figure{margin:0}
+a{color:inherit;text-decoration:none}
+img,video{display:block;max-width:100%}
+.wrap{width:min(1180px,calc(100% - 72px));margin-inline:auto}
+.gradient-text{background:var(--gradient);color:transparent;background-clip:text;-webkit-background-clip:text}
+
+/* nav */
+.navigation{position:sticky;top:0;z-index:20;height:66px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;background:#fff;border-bottom:1px solid #eee}
+.wordmark{font-size:19px;font-weight:700;letter-spacing:-.04em}
+.navigation nav{display:flex;gap:26px;font-size:13.5px;color:#5d7277}
+.navigation nav a{position:relative;padding:10px 0}
+.navigation nav a:after{content:"";position:absolute;left:0;bottom:3px;height:1px;width:0;background:var(--gradient);transition:width .2s}
+.navigation nav a:hover:after{width:100%}
+
+/* hero */
+.hero{position:relative;text-align:center;padding-top:18px}
+.venue-row{display:flex;justify-content:center;padding:22px 40px 0}
+.venue-badge{display:flex;align-items:center;gap:18px;text-decoration:none}
+.venue-badge:hover .venue-copy strong{color:#4a3271}
+.venue-badge img{width:124px;height:124px;display:block;flex:0 0 auto}
+.venue-copy{display:flex;flex-direction:column;line-height:1.25;text-align:left}
+.venue-copy strong{font-size:25px;font-weight:700;color:#5b3f86;letter-spacing:-.012em}
+.venue-sub{font-size:15px;color:#6f5a94;margin-top:3px}
+.venue-loc{font-size:13px;color:#78878c;margin-top:2px}
+@media(max-width:900px){
+  .inst-logos{gap:22px;margin-top:18px}
+  .inst-logos img{height:38px;max-width:130px}
+  .venue-row{display:flex;justify-content:center;padding:22px 40px 0}
+  .venue-badge img{width:124px;height:124px;display:block;flex:0 0 auto}
+}
+@media(max-width:1100px){
+  }
+.eyebrow{font-size:10px;letter-spacing:.18em;font-weight:650;color:#56857e;text-transform:uppercase}
+.hero h1{font-size:clamp(52px,8vw,96px);font-weight:700;letter-spacing:-.055em;line-height:1.22;padding-bottom:.06em;margin-top:16px}
+.paper-title{width:fit-content;max-width:100%;margin-inline:auto;font-size:clamp(21px,2.6vw,31px);line-height:1.35;letter-spacing:-.03em;margin-top:clamp(20px,2vw,30px);font-weight:550}
+.inst-logos{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:34px;margin-top:24px}
+.inst-logos a{display:block;line-height:0;opacity:.92;transition:opacity .2s,transform .2s}
+.inst-logos a:hover{opacity:1;transform:translateY(-1px)}
+.inst-logos img{height:46px;width:auto;max-width:210px;object-fit:contain;display:block}
+.authors a{color:inherit;text-decoration:none;border-bottom:1px solid #cfe0d8;padding-bottom:1px;transition:border-color .18s,color .18s}
+.authors a:hover{color:#106f66;border-color:#106f66}
+.emails{margin-top:8px;font-size:13px;color:#7d8f94;letter-spacing:.01em}
+.authors{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 22px;margin-top:28px;font-size:15.5px;color:#35525c}
+.authors sup{font-size:.65em;color:#7d9195}
+.affiliations{margin-top:10px;font-size:14.5px;color:#6d7f84}
+.author-notes{margin-top:6px;font-size:12px;color:#8a999b}
+.resources{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:24px}
+.resource{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:8px;
+  font-size:13.5px;color:#fff;background-image:var(--gradient);box-shadow:0 5px 16px #258b9a18;transition:filter .2s,box-shadow .2s}
+.resource:hover{filter:brightness(1.07);box-shadow:0 8px 22px #258b9a2e}
+.resource.ghost{background:#fff;color:#2c5a52;border:1px solid #d5dedd;box-shadow:none}
+.resource.ghost:hover{border-color:#b9cec8}
+
+/* media + text boxes */
+.media-card{margin-top:34px;border:1px solid #dbe5df;border-radius:14px;overflow:hidden;background:#0e1418;box-shadow:0 18px 50px #172f3614}
+.media-card video{width:100%;height:auto}
+.hero-stage{position:relative;width:100%;aspect-ratio:2114/660;background:#0d1316;overflow:hidden}
+.hero-clip{position:absolute;inset:0;width:100%!important;height:100%;object-fit:cover;
+  opacity:0;transform:translateX(0);pointer-events:none;
+  transition:transform 1.05s cubic-bezier(.4,.05,.2,1),opacity 1.05s ease}
+.hero-clip.is-active{opacity:1}
+.scan-edge{position:absolute;top:0;bottom:0;left:0;width:3px;z-index:6;pointer-events:none;
+  background:linear-gradient(180deg,#7ff3e2,#12a594 45%,#0a6f66);
+  box-shadow:0 0 26px 7px #12a59466,0 0 70px 22px #12a59426;
+  opacity:0;transform:translateX(120%);transition:transform 1.15s cubic-bezier(.4,.05,.2,1),opacity .3s ease}
+.hero-stage.scanning .scan-edge{opacity:1}
+/* hero teaser: break out of the 1180px text column so the 4:1 band stays readable */
+.media-card.bleed{width:min(88vw,1400px);margin-left:calc(50% - min(44vw,700px));margin-right:0}
+@media(max-width:900px){.media-card.bleed{width:calc(100vw - 24px);margin-left:calc(50% - 50vw + 12px)}}
+.scene-switch{position:relative;background:#fff;border-top:1px solid #e6ece9}
+.scene-thumb{flex:0 0 auto;scroll-snap-align:center;padding:0;line-height:0;border:2px solid #dfeae5;border-radius:10px;
+  overflow:hidden;background:#0d1316;cursor:pointer;opacity:.62;transform:scale(1);
+  transition:opacity .2s,border-color .2s,transform .2s,box-shadow .2s}
+.scene-thumb img{width:196px;height:110px;object-fit:cover;display:block}
+.scene-thumb:hover{opacity:.94;transform:scale(1.03)}
+.scene-thumb.is-active{opacity:1;border-color:#106f66;transform:scale(1.07);
+  box-shadow:0 6px 18px #106f6633,0 0 0 2px #106f6622;position:relative;z-index:1}
+.scene-strip{display:flex;gap:11px;padding:19px 16px;overflow-x:auto;scroll-snap-type:x mandatory;
+  scrollbar-width:none;justify-content:safe center}
+.scene-strip::-webkit-scrollbar{display:none}
+.scene-strip.is-scroll{justify-content:flex-start}
+.scene-fade{position:absolute;top:0;bottom:0;width:52px;pointer-events:none;opacity:0;transition:opacity .2s}
+.scene-fade.l{left:0;background:linear-gradient(90deg,#fff,#fff0)}
+.scene-fade.r{right:0;background:linear-gradient(270deg,#fff,#fff0)}
+.scene-switch.can-scroll .scene-fade{opacity:1}
+.scene-nav{position:absolute;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;
+  border:1px solid #d9e6e1;background:#fff;color:#106f66;font-size:16px;line-height:1;cursor:pointer;
+  box-shadow:0 2px 8px #172f3614;display:none;place-items:center;padding:0 0 2px}
+.scene-switch.can-scroll .scene-nav{display:grid}
+.scene-switch.at-start .scene-nav.l,.scene-switch.at-end .scene-nav.r{display:none}
+.scene-switch.at-start .scene-fade.l,.scene-switch.at-end .scene-fade.r{opacity:0}
+.scene-nav.l{left:7px}.scene-nav.r{right:7px}
+.scene-nav:hover{background:#eef6f2;border-color:#bcd7cd}
+.scene-thumb:focus-visible{outline:2px solid #106f6666;outline-offset:2px}
+.media-card figcaption{padding:14px 18px;background:#fff;font-size:14.5px;color:var(--muted);border-top:1px solid #e6ece9}
+.text-box{border:1px solid #d7e4e1;border-radius:14px;background:linear-gradient(100deg,#fcf5fc,#eff9fc);padding:24px 28px}
+.tldr{max-width:none;margin:30px auto 0;text-align:left;font-size:18px;line-height:1.85;color:#3f584e}
+.tldr strong{font-weight:700;font-size:19px;margin-right:8px;display:inline-block}
+.tldr .tldr-highlight{font-size:inherit;margin-right:0;display:inline;font-weight:750;
+  background:var(--gradient);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* sections */
+.section{padding-block:78px}
+main {
+  --intro-bg:#fff;
+  --results-bg:#ecf7f8;
+  --simulation-bg:#fcf2f5;
+  --section-fade:clamp(80px,10vw,144px);
+  background:var(--intro-bg);
+}
+#method{padding-bottom:clamp(44px,6vw,78px)}
+#results{background:linear-gradient(to bottom,var(--intro-bg),var(--results-bg) var(--section-fade))}
+#related{padding-top:14px}
+#bibtex{padding-bottom:26px}
+.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:40px;margin-bottom:30px}
+.results-note{font-size:15px;font-weight:500;letter-spacing:0;color:var(--muted);margin-left:12px;line-height:1.5}
+.section-heading h2{font-size:clamp(30px,3.4vw,42px);max-width:none;font-weight:650;letter-spacing:-.035em;line-height:1.15}
+.section-heading p{max-width:470px;font-size:16px;line-height:1.75;color:var(--muted)}
+.subhead{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:44px 0 16px}
+.note{font-size:15px;color:#6c7f76;line-height:1.78;margin-top:18px}
+
+/* contributions */
+.contributions{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;padding-top:56px}
+.contributions article{background:var(--card);border:1px solid #e2e9e6;border-radius:14px;padding:24px 24px 22px;box-shadow:0 6px 18px #172f3606}
+.contributions .num{font-size:10.5px;letter-spacing:.16em;font-weight:650;color:#3d8f86}
+.contributions h3{font-size:22px;line-height:1.3;margin:10px 0 10px;letter-spacing:-.02em}
+.contributions p{font-size:16px;line-height:1.75;color:var(--muted)}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px;margin-top:26px}
+.steps>div{border-left:2px solid #dbe7e2;padding-left:18px}
+.steps span{font-size:10px;letter-spacing:.14em;font-weight:650;color:#3d8f86}
+.steps h3{font-size:18px;margin:8px 0 8px;letter-spacing:-.01em}
+.steps p{font-size:15px;line-height:1.72;color:var(--muted)}
+
+/* related work */
+.related-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+/* collapsed: equal heights; when one card opens its BibTeX the other keeps its own height */
+.related-grid.has-open .related-card:not(.is-open){align-self:start}
+.related-card{display:flex;flex-direction:column;min-height:262px;background:var(--card);border:1px solid #e2e9e6;border-radius:14px;padding:24px 24px 20px;
+  box-shadow:0 6px 18px #172f3606;transition:transform .2s,box-shadow .2s,border-color .2s}
+.related-card:hover{transform:translateY(-2px);box-shadow:0 14px 30px #172f3612;border-color:#d3e2dc}
+.related-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.related-head h3{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.related-venue{font-size:12px;font-weight:650;color:#0b5f57;background:#eaf6f2;border:1px solid #d3e8e1;
+  border-radius:999px;padding:3px 10px;white-space:nowrap}
+.related-sub{margin-top:6px;font-size:14.5px;color:#5c7a70;line-height:1.5}
+.related-desc{margin-top:10px;font-size:14.5px;line-height:1.72;color:var(--muted)}
+.related-links{display:flex;gap:10px;margin-top:auto;padding-top:18px}
+.related-link{font-size:13px;font-weight:650;color:#fff;background:var(--gradient);
+  border-radius:9px;padding:7px 16px;text-decoration:none;transition:filter .18s,transform .18s}
+.related-link:hover{filter:brightness(1.06);transform:translateY(-1px)}
+.related-link.ghost{background:#fff;color:#106f66;border:1px solid #cfe0d8}
+.related-link.ghost:hover{background:#f2f9f6}
+.cite-btn{cursor:pointer;font-family:inherit;border:1px solid #cfe0d8;background:#fff;color:#106f66}
+.cite-btn:hover{background:#f2f9f6}
+.related-bib{margin:14px 0 0;padding:14px 16px;background:#f4f8f7;border:1px solid #e2ebe7;border-radius:10px;
+  font-size:12px;line-height:1.6;color:#33524b;white-space:pre-wrap;word-break:break-word}
+.related-bib code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media(max-width:900px){.related-grid{grid-template-columns:1fr}}
+
+/* scene grid */
+.scene-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.scene-card{position:relative;background:var(--card);border:1px solid #e0e7e3;border-radius:12px;overflow:hidden;transition:transform .22s,box-shadow .22s}
+.scene-card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #172f3614}
+.scene-card video{width:100%;height:auto;background:#0d1316}
+.ds-tag{position:absolute;top:9px;right:9px;z-index:2;padding:4px 11px 5px;border-radius:999px;
+  background:rgba(240,252,249,.93);color:#0b5f57;font-size:13px;font-weight:650;letter-spacing:.02em;
+  border:1px solid #ffffff8c;box-shadow:0 2px 10px #053f3a3d;
+  line-height:1.25;pointer-events:none;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.scene-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 15px;border-top:1px solid #edf2ef}
+.scene-meta strong{font-size:14px;font-weight:600}
+.scene-meta span{font-size:11.5px;color:#8a9b93;letter-spacing:.02em}
+
+/* orbit row */
+.orbit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.orbit-grid video{width:100%;border-radius:12px;border:1px solid #e0e7e3;background:#0d1316}
+
+/* table */
+.table-wrap{margin-top:22px;overflow-x:auto;border:1px solid #e0e7e3;border-radius:12px;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:13.5px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:12px 18px;border-bottom:1px solid #edf2ef}
+th{font-size:12px;font-weight:600;color:#5c7a70;background:#f2f7f4}
+th:first-child,td:first-child{text-align:left}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover td{background:#f4f9f6}
+td.ours{font-weight:700;color:#106f66}
+
+/* abstract + bibtex */
+.paper-details{background:#fff;padding:clamp(42px,6vw,76px) 0}
+.paper-details .wrap{max-width:800px}
+.paper-details #abstract{padding:0;max-width:none}
+.paper-details #bibtex{padding:32px 0 0;margin-top:32px;border-top:1px solid var(--line);max-width:none}
+.paper-details #bibtex .section-heading{margin-bottom:16px}
+.paper-details #bibtex h2{font-size:30px}
+main + footer{margin-top:0}
+.abstract-box h2{font-size:30px;letter-spacing:-.03em;margin-bottom:16px}
+.abstract-box p{font-size:17px;line-height:1.85;color:var(--ink);text-align:justify}
+.bibtex-box{position:relative;border:1px solid #d9e5de;border-radius:12px;background:#fff;overflow:hidden}
+.bibtex-box pre{margin:0;padding:70px 26px 24px;overflow-x:auto;font-size:13.5px;line-height:1.8;color:#375c4b;
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.copy-bibtex{position:absolute;top:14px;right:16px;font-size:12px;padding:9px 13px;border-radius:6px;
+  border:1px solid #cddcd3;background:#fbfdfc;color:#2f6b58;cursor:pointer}
+.copy-bibtex:hover{background:#f1f7f3}
+
+footer{border-top:1px solid #eee;background:#fff;padding:34px 0 26px;margin-top:30px}
+.footer-inner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px}
+.footer-inner p{font-size:12.5px;color:#7c9182}
+.footer-inner small{display:block;width:100%;font-size:11.5px;color:#99a89d;border-top:1px solid #d9e3db;padding-top:16px;margin-top:6px}
+
+@media(max-width:900px){
+  .wrap{width:calc(100% - 40px)}
+  .navigation{padding:0 20px}
+  .navigation nav{gap:16px;font-size:11.5px}
+  .contributions{grid-template-columns:1fr}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .scene-grid{grid-template-columns:1fr}
+  .orbit-grid{grid-template-columns:1fr}
+  .section-heading{display:block}
+  .section-heading p{margin-top:12px;max-width:100%}
+  .tldr{font-size:15px}
+}
+@media(max-width:640px){
+  .steps{grid-template-columns:1fr}
+  .hero{padding-top:38px}
+  .navigation nav a:nth-child(2),.navigation nav a:nth-child(4){display:none}
+  .resources .resource{height:38px;padding:0 13px;font-size:12px}
+  .section{padding-block:52px}
+}
+
+.wordmark.gradient-text, .hero h1.gradient-text, .comparison-grid .gradient-text, #abstract .gradient-text {
+  --gradient:var(--brand-gradient);
+}
+.hero h1.gradient-text {width:fit-content;max-width:100%;margin-inline:auto}
+.hero{padding-top:40px}
+.hero-stage{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;aspect-ratio:auto;background:#dbe5df}
+.panel{position:relative;min-width:0;background:#edf1ee}
+.panel img,.panel video{width:100%;height:100%;aspect-ratio:4/3;object-fit:contain}
+.panel small{position:absolute;bottom:9px;left:9px;padding:4px 9px;background:#112826dc;color:white;border-radius:5px;font-size:12px}
+.scene-thumb img{width:136px;height:78px}
+.scene-strip{padding-inline:46px}
+.scene-nav{z-index:2}
+.media-card figcaption{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left}
+button{font:inherit;cursor:pointer}
+.control{padding:7px 12px;border:1px solid #c9dad3;border-radius:7px;background:white;color:#225b52}
+.scene-card video{aspect-ratio:4/3;object-fit:contain;background:#edf1ee}
+.scene-meta a{color:#18665e;font-size:13px}
+.physics-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+#physics{background:linear-gradient(to bottom,var(--results-bg),var(--simulation-bg) var(--section-fade),var(--simulation-bg) calc(100% - var(--section-fade)),#fff)}
+
+.status{color:#984d33;font-size:14px}
+:focus-visible{outline:3px solid #2865db;outline-offset:2px}
+@media(max-width:700px){
+.navigation{height:auto;min-height:56px;gap:8px;flex-wrap:wrap;padding:8px 14px}
+.navigation nav{gap:12px}.navigation nav a:nth-child(n){display:inline}
+.hero{padding-top:20px}.hero-stage{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hero-stage .reference{display:none}.scene-thumb img{width:96px;height:60px}
+.results-note{display:block;margin:6px 0 0}
+}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+.method-panel {padding:clamp(14px,2.5vw,30px);background:white;border:1px solid var(--line);border-radius:14px}
+.method-panel .steps {border-top:1px solid var(--line);padding-top:22px}
+.pipeline-figure > a {display:block; cursor:zoom-in}
+.pipeline-figure img {display:block; width:100%; height:auto}
+.pipeline-figure figcaption {margin-top:12px; text-align:right; font-size:14px; color:#18665e}
+.pipeline-figure figcaption a:hover {text-decoration:underline}
+.resources .resource,.control,.scene-nav,.copy-bibtex,
+.scene-nav:hover,.copy-bibtex:hover {
+  background:var(--gradient);color:#fff;border-color:transparent;font-weight:700;
+}
+.scene-thumb.is-active {border-color:transparent;background:var(--gradient);box-shadow:0 3px 12px #803e9233}
+.dataset-results + .dataset-results {margin-top:42px}
+.dataset-results > h3 {display:flex;align-items:center;gap:16px;font-size:24px;letter-spacing:-.025em}
+.dataset-results > h3::after {content:"";flex:1;height:1px;background:currentColor;opacity:.16}
+.comparison-row {margin-top:22px}
+.comparison-row h4 {font-size:17px;font-weight:600;margin-bottom:10px}
+.comparison-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.simulation-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.comparison-grid figure {min-width:0;background:white;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.comparison-grid video {width:100%;aspect-ratio:4/3;object-fit:contain;background:#edf1ee}
+.comparison-grid figcaption {padding:9px 12px;font-size:14px}
+.comparison-grid .gradient-text {font-weight:700}
+
+@media(max-width:800px){.comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.comparison-grid{gap:8px}.comparison-grid figcaption{font-size:13px;padding:8px}}
+</style></head>
+<body>
+<header class="navigation"><a class="wordmark gradient-text" href="#top">VibeShaping</a>
+<nav aria-label="Main navigation"><a href="#overview">Overview</a><a href="#method">Method</a><a href="#results">Results</a><a href="#physics">Simulation</a><a href="#abstract">Abstract</a></nav></header>
+<main id="top"><section class="hero wrap">
+<h1 class="gradient-text">VibeShaping</h1><p class="paper-title gradient-text">Visual-Physical 3D Scene Reconstruction from a Single Image</p>
+<div class="inst-logos">
+  <a href="https://vlar-group.github.io/" target="_blank" rel="noopener"><img src="VibeShaping/logos/vlar_logo.png" alt="vLAR Group"></a>
+  <a href="https://www.polyu.edu.hk/" target="_blank" rel="noopener"><img src="VibeShaping/logos/polyu_logo.png" alt="The Hong Kong Polytechnic University"></a>
+</div>
+<div class="authors">
+  <span><a href="https://tyalexios.github.io/" target="_blank" rel="noopener">Tianyi Zhang</a></span>
+  <span><a href="https://jinxi-li.github.io/" target="_blank" rel="noopener">Jinxi Li</a><sup>&lowast;</sup></span>
+  <span><a href="https://echopickle.github.io/" target="_blank" rel="noopener">Jianing Chen</a></span>
+  <span><a href="https://yafeiy.github.io/" target="_blank" rel="noopener">Yafei Yang</a></span>
+  <span>Dongsheng Wang</span>
+  <span><a href="https://zihui0930.github.io/" target="_blank" rel="noopener">Zihui Zhang</a></span>
+  <span><a href="https://whishing.github.io/" target="_blank" rel="noopener">Shenxing Wei</a></span>
+  <span><a href="https://yang7879.github.io/" target="_blank" rel="noopener">Bo Yang</a></span>
+</div>
+<p class="affiliations"><a href="https://vlar-group.github.io/" target="_blank" rel="noopener" style="color:inherit;text-decoration:none">vLAR Group, The Hong Kong Polytechnic University</a></p>
+<p class="emails">{t1anyi.zhang,jinxi.li}@connect.polyu.hk &nbsp;&middot;&nbsp; bo.yang@polyu.edu.hk</p>
+<p class="affiliations" style="margin-top:4px"><sup>&lowast;</sup> Corresponding author</p>
+<div class="resources">
+  <a class="resource" aria-disabled="true">Paper <span>↗</span></a>
+  <a class="resource" aria-disabled="true">Code <span>(Coming Soon)</span></a>
+
+  <a class="resource ghost" href="#bibtex">BibTeX</a>
+</div>
+<figure class="media-card bleed"><div class="hero-stage">
+<div class="panel"><img id="hero-input" alt=""><small>Input image</small></div>
+<div class="panel"><video muted loop playsinline></video><small>VibeShaping</small></div>
+<div class="panel reference"><video muted loop playsinline></video><small>Ground truth</small></div></div>
+<div class="scene-switch can-scroll"><div class="scene-strip" id="strip" role="group" aria-label="Choose a scene"></div><button class="scene-nav l" aria-label="Previous scene">‹</button><button class="scene-nav r" aria-label="Next scene">›</button></div>
+<figcaption><span id="caption" aria-live="polite"></span><button class="control" id="hero-play">Play orbit</button></figcaption></figure>
+<div id="overview" class="text-box tldr"><p><strong class="gradient-text">TL;DR</strong> VibeShaping reconstructs a 3D scene from a single image by inferring which objects support others, then <strong class="tldr-highlight">reshaping them within the scene</strong> to resolve overlaps while matching the input view. It regenerates fine geometric details and uses differentiable physics to settle the objects into stable resting positions under gravity.</p></div></section>
+<section id="method" class="section wrap"><div class="section-heading"><h2>How it works</h2></div>
+<div class="method-panel">
+<figure class="pipeline-figure">
+  <a href="VibeShaping/figures/pipeline.pdf" target="_blank" rel="noopener" aria-label="Open the full-resolution VibeShaping pipeline diagram (PDF)">
+    <img src="VibeShaping/figures/pipeline.webp" width="2600" height="697" loading="lazy" alt="VibeShaping infers support relations between objects, refines and regenerates their shapes, then settles the meshes in the reconstructed scene.">
+  </a>
+</figure>
+<div class="steps">
+<div><span>STEP 01</span><h3>Causal Scene Anchoring</h3><p>Uses a VLM to infer support relationships among objects and applies topological sorting to determine a valid placement order.</p></div>
+<div><span>STEP 02</span><h3>Coarse-to-Fine Shape Refinement</h3><p>Deforms object occupancy to match the input image while resolving inter-object collisions.</p></div>
+<div><span>STEP 03</span><h3>Visual-Physical Aligned Regeneration</h3><p>Feeds the collision-free deformed occupancy back into a generative model to clean up morphing artifacts and restore fine geometric detail.</p></div>
+<div><span>STEP 04</span><h3>Differentiable Mesh Settlement</h3><p>Converts the shape into an explicit mesh and uses differentiable XPBD physics to settle objects under gravity into a stable, collision-free resting state.</p></div></div></div></section>
+<section id="results" class="section"><div class="wrap"><div class="section-heading"><h2>Results <span class="results-note">on BlendSwap, ScanNet++ and 3D-FRONT</span></h2><p>Compare the same viewpoint across methods. The near side of the background is cut away to show the interior.</p></div>
+<div id="orbit-gallery"></div></div></section>
+<section id="physics" class="section"><div class="wrap"><div class="section-heading"><h2>Physics simulation</h2><p>Each clip shows one second of XPBD simulation. Compare how the reconstructed objects settle under gravity.</p></div>
+<div id="simulation-gallery"></div></div></section>
+<div class="paper-details">
+<section id="abstract" class="section wrap abstract-box" aria-labelledby="abstract-title">
+  <h2 id="abstract-title">Abstract</h2>
+  <p>Compositional 3D scene reconstruction from a single-view image faces a fundamental dilemma: prioritizing visual alignment induces severe physical interpenetration and instability, while enforcing physical constraints in isolation distorts appearance. To resolve this, we present <strong class="gradient-text">VibeShaping</strong>, a new framework that achieves both visual fidelity and physical plausibility through in-scene geometric shaping. Our pipeline comprises four synergistic modules: a causal scene anchoring module to determine structural dependencies, a coarse-to-fine shape refinement module for collision-free spatial shaping, a visual-physical aligned regeneration module to restore structural integrity, and a differentiable mesh settlement module ensuring simulation-ready stability. Extensive experiments on multiple benchmarks demonstrate superior visual and physical realism.</p>
+</section>
+<section id="bibtex" class="section wrap">
+  <div class="section-heading"><h2>BibTeX</h2></div>
+  <div class="bibtex-box">
+    <button class="copy-bibtex" type="button">Copy BibTeX</button>
+    <pre><code id="bibtex-code">@article{vibeshaping,
+  title={VibeShaping: Visual-Physical 3D Scene Reconstruction from a Single Image},
+  author={Tianyi Zhang and Jinxi Li and Jianing Chen and Yafei Yang and Dongsheng Wang and Zihui Zhang and Shenxing Wei and Bo Yang},
+  year={2026}
+}</code></pre>
+  </div>
+</section>
+</div>
+</main>
+<footer><div class="wrap footer-inner"><a class="wordmark gradient-text" href="#top">VibeShaping</a><p>Visual-Physical 3D Scene Reconstruction from a Single Image</p></div></footer>
+<script>
+'use strict';
+const groups = [
+  {name:'BlendSwap', dir:'BlendSwap_our_background', scenes:[['breakfast_room','Breakfast Room'],['whiteroom','White Room'],['thin_geometry','Thin Geometry'],['staircase','Staircase']]},
+  {name:'ScanNet++', dir:'ScanNetpp_our_background', scenes:[['scan1','Scan 1'],['scan4','Scan 4'],['scan5','Scan 5']]},
+  {name:'3D-FRONT', dir:'3DFront_gt_background', scenes:[['scene_0126','Scene 0126'],['scene_0137','Scene 0137'],['scene_0113','Scene 0113']]}
+];
+const scenes=groups.flatMap(group=>group.scenes.map(([key,title])=>({group,key,title,path:group.dir+'/'+key})));
+const byId=id=>document.getElementById(id);
+const input=s=>'VibeShaping/input_images/'+s.path+'.png';
+const orbit=(s,m)=>'VibeShaping/orbits/'+s.path+'/'+m+'/orbit.mp4';
+const poster=(s,m)=>'VibeShaping/comparison_posters/'+s.path+'/'+m+'.jpg';
+const label=s=>s.group.name+' · '+s.title;
+const strip=byId('strip');
+const heroButton=byId('hero-play');
+const heroVideos=Array.from(document.querySelectorAll('.hero-stage video'));
+let active=0;
+let heroVersion=0;
+const sceneIntervalMs=5000;
+let sceneTimer;
+let resumeHeroOnReturn=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function pauseHero(){
+  clearTimeout(sceneTimer);
+  heroVersion++;
+  heroVideos.forEach(v=>v.pause());
+  heroButton.textContent='Play orbit';
+}
+async function playHero(){
+  const version=++heroVersion;
+  clearTimeout(sceneTimer);
+  sceneTimer=setTimeout(()=>showHero(active+1,true),sceneIntervalMs);
+  try{
+    await Promise.all(heroVideos.map(v=>v.play()));
+    if(version===heroVersion) heroButton.textContent='Pause orbit';
+  }catch{if(version===heroVersion) pauseHero();}
+}
+function showHero(index,autoplay){
+  pauseHero();
+  active=(index+scenes.length)%scenes.length;
+  const scene=scenes[active];
+  byId('hero-input').src=input(scene);
+  byId('hero-input').alt=scene.title+' input image';
+  ['DeformOccupancy','GT'].forEach((method,i)=>{
+    heroVideos[i].poster=poster(scene,method);
+    heroVideos[i].src=orbit(scene,method);
+  });
+  byId('caption').textContent=label(scene);
+  Array.from(strip.children).forEach((button,i)=>{
+    button.classList.toggle('is-active',i===active);
+    button.setAttribute('aria-pressed',String(i===active));
+  });
+  const button=strip.children[active];
+  strip.scrollLeft+=button.getBoundingClientRect().left-strip.getBoundingClientRect().left-(strip.clientWidth-button.offsetWidth)/2;
+  if(autoplay) playHero();
+}
+scenes.forEach((scene,i)=>{
+  const button=document.createElement('button');
+  button.className='scene-thumb';
+  button.title=label(scene);
+  button.setAttribute('aria-label',label(scene));
+  button.innerHTML='<img src="'+input(scene)+'" alt="">';
+  button.onclick=()=>showHero(i,!heroVideos[0].paused);
+  strip.append(button);
+});
+document.querySelector('.scene-nav.l').onclick=()=>showHero(active-1,!heroVideos[0].paused);
+document.querySelector('.scene-nav.r').onclick=()=>showHero(active+1,!heroVideos[0].paused);
+heroButton.onclick=()=>heroVideos[0].paused?playHero():pauseHero();
+heroVideos[0].ontimeupdate=()=>{
+  const [first,second]=heroVideos;
+  if(!first.paused && second.readyState>=2 && Math.abs(first.currentTime-second.currentTime)>.15) second.currentTime=first.currentTime;
+};
+showHero(0,false);
+new IntersectionObserver(([entry])=>{
+  if(entry.isIntersecting){
+    if(resumeHeroOnReturn) playHero();
+    resumeHeroOnReturn=false;
+  }else if(!heroVideos[0].paused){
+    resumeHeroOnReturn=true;
+    pauseHero();
+  }
+}).observe(document.querySelector('.hero-stage'));
+const simulationKeys = new Set(['staircase','scan5','scene_0113']);
+
+// Start each comparison row together and free its video decoders when it leaves view.
+const rowPlayback = new IntersectionObserver(entries => {
+  for (const entry of entries) {
+    const videos = entry.target.querySelectorAll('video');
+    for (const video of videos) {
+      if (entry.isIntersecting) {
+        if (!video.hasAttribute('src')) video.src = video.dataset.src;
+        video.play().catch(() => {});
+      } else if (video.hasAttribute('src')) {
+        video.pause();
+        video.removeAttribute('src');
+        video.load();
+      }
+    }
+  }
+});
+
+function comparisonRow(scene, simulation) {
+  const front = scene.group === groups[2];
+  const methods = simulation
+    ? ['Ours','REST3D',front ? 'sage' : 'GPT6-Astra']
+    : ['GT','DeformOccupancy','REST3D',front ? 'SAGE' : 'GPT6-Astra'];
+  const row = document.createElement('section');
+  row.className = 'comparison-row';
+  const title = document.createElement('h4');
+  title.textContent = scene.title;
+  const grid = document.createElement('div');
+  grid.className = simulation ? 'comparison-grid simulation-grid' : 'comparison-grid';
+  for (const method of methods) {
+    const base = 'VibeShaping/simulation/'+scene.path+'/'+method+'/';
+    const src = simulation ? base+'simulation.mp4' : orbit(scene,method);
+    const cover = simulation ? base+'poster.jpg' : poster(scene,method);
+    const name = ({Ours:'VibeShaping', DeformOccupancy:'VibeShaping', GT:'Ground truth', sage:'SAGE'})[method] || method;
+    const card = document.createElement('figure');
+    card.innerHTML = `<video muted loop playsinline preload="none" data-src="${src}" poster="${cover}" aria-label="${scene.title} · ${name}"></video>
+      <figcaption>${name === 'VibeShaping' ? '<strong class="gradient-text">VibeShaping</strong>' : name}</figcaption>`;
+    grid.append(card);
+  }
+  row.append(title,grid);
+  const videos = Array.from(grid.querySelectorAll('video'));
+  const first = videos[0];
+  first.addEventListener('timeupdate', () => {
+    if (first.paused || first.seeking) return;
+    for (const other of videos.slice(1)) {
+      if (other.readyState >= 2 && !other.seeking && Math.abs(other.currentTime-first.currentTime) > 0.15)
+        other.currentTime = first.currentTime;
+    }
+  });
+  rowPlayback.observe(grid);
+  return row;
+}
+
+function displayComparisons(id, simulation) {
+  const gallery = byId(id);
+  for (const group of groups) {
+    const section = document.createElement('section');
+    section.className = 'dataset-results';
+    const heading = document.createElement('h3');
+    heading.textContent = group.name;
+    section.append(heading);
+    for (const scene of scenes) {
+      if (scene.group === group && (!simulation || simulationKeys.has(scene.key)))
+        section.append(comparisonRow(scene,simulation));
+    }
+    gallery.append(section);
+  }
+}
+displayComparisons('orbit-gallery',false);
+displayComparisons('simulation-gallery',true);
+const copyCitation = document.querySelector('.copy-bibtex');
+copyCitation.addEventListener('click', async () => {
+  const code = document.getElementById('bibtex-code');
+  try {
+    await navigator.clipboard.writeText(code.textContent);
+    copyCitation.textContent = 'Copied';
+  } catch {
+    const range = document.createRange();
+    range.selectNodeContents(code);
+    const selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copyCitation.textContent = 'Press Ctrl+C to copy';
+  }
+});
+</script></body></html>
