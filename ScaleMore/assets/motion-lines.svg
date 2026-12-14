@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 128" fill="none">
+  <!-- Two groups of sampled points, lifting and settling around the title. -->
+  <g stroke="#207c69" stroke-width="1.15" stroke-linecap="round">
+    <path opacity=".19" d="M14 99C66 98 98 23 199 23"/>
+    <path opacity=".35" d="M4 84C69 84 106 36 206 36"/>
+    <path opacity=".22" d="M32 112C103 112 119 48 221 48"/>
+    <path opacity=".5" d="M24 94C86 94 136 62 233 62"/>
+    <path opacity=".26" d="M52 100C109 100 152 73 222 73"/>
+    <path opacity=".3" d="M817 55C943 55 951 109 1030 109"/>
+    <path opacity=".5" d="M805 42C921 42 972 91 1011 91"/>
+    <path opacity=".21" d="M836 30C941 30 977 78 1037 78"/>
+    <path opacity=".35" d="M839 66C939 66 950 118 1005 118"/>
+    <path opacity=".2" d="M852 18C936 18 958 69 1016 69"/>
+  </g>
+  <g fill="#207c69" opacity=".7">
+    <circle cx="199" cy="23" r="2"/><circle cx="206" cy="36" r="2.8"/>
+    <circle cx="221" cy="48" r="2"/><circle cx="233" cy="62" r="3.2"/>
+    <circle cx="222" cy="73" r="2"/>
+    <circle cx="1030" cy="109" r="2.3"/><circle cx="1011" cy="91" r="3.2"/>
+    <circle cx="1037" cy="78" r="2"/><circle cx="1005" cy="118" r="2.3"/>
+    <circle cx="1016" cy="69" r="2"/>
+  </g>
+</svg>
