@@ -12,7 +12,7 @@
 }
 :root{
   --ink:#172d28;--green:#116e5b;--muted:#526760;--line:#d6e3de;--mint:#f1f8f5;
-  --prior:#945809;--action:#40599a;--failure:#9d493a;
+  --astr-blue:#7746ff;--prior:#945809;--action:#40599a;--failure:#9d493a;
   --serif:Newsreader,Baskerville,Georgia,serif;
   --sans:"DM Sans",system-ui,"Segoe UI",Arial,sans-serif;
   --content:1040px;--bar-height:60px
@@ -36,9 +36,13 @@ header{position:sticky;top:0;background:#fff;z-index:4;border-bottom:1px solid v
 .logo,h1{font-family:var(--sans);font-weight:660;letter-spacing:-.06em;white-space:nowrap}
 .logo{font-size:24px;line-height:1;letter-spacing:-.05em}
 .logo:hover{color:var(--ink);opacity:.82}
-/* Green and orange sampled from the second and third headings in Figure 3. */
-.markMo{color:#3b7d23}
-.markRe{color:#c04f15}
+.markMo{color:#9e2435}
+.markRe{color:var(--astr-blue)}
+:is(h1,.logo) :is(.markMo,.markRe){
+  font-family:"Oxanium",var(--sans);font-weight:460;letter-spacing:-.04em;line-height:1
+}
+:is(h1,.logo) .markMo{margin-left:.028em}
+.logo :is(.markMo,.markRe){font-weight:540}
 nav{display:flex;align-items:stretch;height:100%;gap:clamp(14px,2.2vw,30px);font-size:14px;font-weight:520;letter-spacing:-.012em;white-space:nowrap}
 nav a{position:relative;display:flex;align-items:center}
 nav a::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;background:var(--green);transform:scaleX(0)}
@@ -109,13 +113,15 @@ h1{font-size:min(17vw,clamp(62px,8.6vw,96px));line-height:1.16;margin:0}
 .institutions a:last-child img{transform:translateY(-5%)}
 
 .resources{display:flex;align-items:center;justify-content:center}
-.resources>*,#copyBib{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;font:600 15px/1 var(--sans);white-space:nowrap;color:var(--green)}
-.resources>*{position:relative;padding:0 clamp(15px,1.6vw,24px)}
+.resources>*,#copyBib{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:40px;font:600 15px/1 var(--sans);white-space:nowrap}
+.resources>*{position:relative;padding:0 clamp(15px,1.6vw,24px);color:var(--ink)}
 .resources>*+*::before{content:"";position:absolute;left:0;top:24%;bottom:24%;width:1px;background:var(--line)}
 .resources svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .resources :disabled{cursor:default;color:var(--muted);font-weight:450;-webkit-text-fill-color:currentColor;opacity:1}
-.resources :is(a,button:enabled):hover,#copyBib:hover{color:var(--ink);text-decoration:underline;text-underline-offset:.23em;text-decoration-thickness:1px}
-#copyBib{padding:0 18px;background:var(--mint);border-radius:5px}
+.resources :is(a,button:enabled):is(:hover,:focus-visible){color:var(--astr-blue);outline-color:currentColor}
+.resources :is(a,button:enabled):is(:hover,:focus-visible),#copyBib:hover{text-decoration:underline;text-underline-offset:.23em;text-decoration-thickness:1px}
+#copyBib{padding:0 18px;background:var(--mint);color:var(--green);border-radius:5px}
+#copyBib:hover{color:var(--ink)}
 @media(max-width:650px){
   .institutions{margin:20px auto 12px;gap:4%}
   .resources>*{padding:0 10px;font-size:14px}
@@ -410,4 +416,13 @@ dialog::backdrop{background:#12201de0}
 @media(max-width:360px){
   .trialControls span{display:none}
   .affiliations{font-size:12px}
+}
+
+/* Oxanium, four wordmark glyphs. Copyright 2019 The Oxanium Project Authors.
+   SIL OFL 1.1 is included in the font's license metadata.
+   Source: https://fontsource.org/fonts/oxanium (5.3.1) */
+@font-face{
+  font-family:"Oxanium";font-weight:200 800;font-display:swap;
+  ascent-override:99.2%;descent-override:31%;line-gap-override:0%;
+  src:url("data:font/woff2;base64,d09GMgABAAAAAAwsABMAAAAALTgAAAvGAAIAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGhYbbBwqP0hWQVI+BmA/U1RBVIECJyoATC9qEQgKgXCBVjCBbgE2AiQDFAsMAAQgBc0eByAbwysjUpCOFlG1SQn+OoGbE1pXLAunTeOmsEEXDcFk60nXt+/ejozOfevj4aHO6v2qpDseKwOAC/g2x8UNwklyALzX9f62G8vE+3O0w4wBFb0h8Rh73VOz7WI+/2kB6jE0JSk7F1X1x3OhYzNr9spasjN/ioIsNCTBApQdGbWm9i9oeTxtwGi2cY5JhT2RQhI6SkVRERSq9wVV16mRdbpGuSpZe1t9082ph1NjJPpUYoXCzrzpCnmpdHyn0/GzB9zqej3T/H/r3duCMbgNQhGsxuMExmKbGPW3+9zfy3VzQURkEBEJErrPqwiUAIkQMkKgoKqfZMKkGQtUdqw9sEtFBnKD1u0b9+2SQyBkJAg5ibqgufYSqZAeQxmWQJyTsHOadtKF2/RlAARoiIEAOvKBxhudxhhDiqDe+IlCVkLIJPU8K0uyI1mCE8c1xJX6+csvxoG0fbFHzbQvbfx/+Vf6hb8ISNLkdrRFSHKfkYZq0VJyePOWAwEVzXUyyDizLBMQ4VkERBI9kCKJNK4keRABkYlfWsgmS5iv6RXVpm3tRjzpUY+Cwm35vY0W1l/RVovJ3W7r+NTA3Oc5TGkS3nRDqfT6jCEo2NiamGmj3fbZ4Gp92xYF35PUxWDV7y1otylMPou4vBDRlohcJE/rQeQjJa4kCpEhfoliZLEmWYoaFHlRjlq6ryEqQvyvOiALCqjBVCwEZAAhkYhyvVypVCxmiytXFzOF7IrCqsziOKtYvISSM4tlXQoXLy/HWYXCxd7gOfOvkcVnbv445xXTJ8JdNU7skqy+fdo//d1k2u19zvqr8eBfb3yWGZd/6oqzL7/ivH3bVq6MBnd+oEfjiZvv3Zfc2nuoS82H8OWX/tt97kZd5/vz7sOa+2Ljc/WdDc7st+1RIBACbWVBe9DIQAtsGuPMkNMWle+/393+tUWL3nhj5h+YeNbZY5w+Z8x/x9dfH/znDuypUq+uSCL5EYv0b+66FA/L5dpv3dqs/R+5m2/+o9nWerlmf9Sr98d7zT7anJUd8MeZH03dADT7/v8sv5gPnu//2/I2221uq3pn1Y5b9nizc4r/cL3Jfw4JaU6VNv6cazZ+/OilW7caf9agZfP81EvvvecSSNi3pdOM1XVG/Jorpl/AG3NWgbdv+rqZJN/EjNQ0QxBFz/QuqvmgI38OsslEG9LpVidDzUzGmxlrzRXIakY2/JfLmkYnqcjkcZoWQtVpJCqeRGqYl+YzvchqHqVsjSo1yu1HxTR5xZEOFzYFpao7hIbVEhKFatu5lD8SmTF2N2TVrQ5CjVx1EmrVr85CTq/qGuRVq5ejoEv1dhR1qr6Fkm4doax9x27/1YoeHWcYb0Mpk/JiqLi9uXWELwPh7MNnHhPOVf5RqHgy1kHU8OdQa7HjjY0F12Fs14OkDaNlool0QxiX/xJw3MVHVX8v/D5PtBij1+31zd/Ef3HZXzrNa+TtWDWWjPvEJL8b0CSAmJez4aXkis/S15VXws7WyIEyR2uHY+72NFZd+eebe338QgMMi/dExA0FTbasv7sEDuV3ifIFyAEW1NpSlBW5z8tzDtT7aNJQX3qOnW0kXEFMopecPHm8L9djQG7f/vZZUC7V1o3juuhiY3Z5DwBrv82DDbL5RSObNS/Jm7PT1Z4vviVxzbGvdZ/icmp19Do5+X/dPFD6OzB/ujh5OL2/gFClhdiu6Gb4s9aXCX8amX9hBJoq71rllC2sDnpTNHZeGjqCA5eejCVxsEoS7zK6MIoSKo9l7MUtliQ4bE7MMJZCEapGc+sCib49G4D6PqeA84YPXrQmFD46EjrNKUpWz3CnCUOT+Xsm+5araOASi0RLe2mBRhKIJdKz5xNBHd6Rv8XVICEMOkXHXvJT8PfQBsMWu/iHJMiRp47F42D2f8t0uEAWqByl69A6OEwc0m2MiRPMiLGMtNJzlY1jJ527DsaOT2KSjf13oBOtvTUfK7dj7fWgNQKiT08VO6XtBc9PDndZ654kpmmYBmIy4rgkJMRtHhTSAU4h6vHMmgm7GdE53TjeGy40GoY8JLazJUQwkVJP6rqzqUiATTe4jEZYDZHLbd5ZF/fu1kEDhruBxkg8liA7eakhhum4rQMD3PcR6ibQqKHRwZuSQnMKGIJSSypcXOFnObSaMHyMdSqUIEXHQ3ZvzvB/5AYyUFJoPBjSTx9SWyqmlYDUCXKvcPClRIBADx++I2GUZHMSEIK5d1XFPy8V5xSsRiAz/oLnF5c3zc3Lzax5hs8li59xaE8PRBB12GiSND2fSGapjfEqrKEJrmPxo5D+tF/44UQGbmrqaGqF9xDS5lUOg0vmOcEXITlE6fNl1EB0uUAOsi1hEDZiNqZgb84xn5+ia6sAmxBPsAOesmFvrDDk9SiAiN5sU5FPgrAY0IQjOGIPNHA21MJzvlTeqnyE6pEp4PGumuZOTP6myDzl0YkGGVzvw0cg9C57mID1t3Uzh6ns9BK7pp9XQkR3uxepdjQOqLayrUO5jp2KlbRUL5AbKDKd6kBDXjIK6kTgtnczcENwSocw+E0E9zncAUG2+SFUSpuFFQ4BfoXbuELxD5asIfvZG2wW2WozneVFnmeBVJHO/MTmokSGdB4rgRgyB2ARVgglkh6CmXQskubFPDFnafY6ZFfiEgiXzy+eHm6enyfDm/gdz1rLzidGnJNlmc1iv86KbJKBgoBZ3qKr21l6Rzg9hhzwsvo9aetEFk9k8Ms2vFunH4yoQKbu5slRSysnEorKV67E60/l76YjVte1YqFG8RnpwrXCqUz1I8BnBda2olNc3y8OAhgeyx0nc7Rj3/x06xc2xE6tD6fLyzVryNEn80rF5ZglowlEN6lXYPYIU1Vid1R2XSuuGpC3R7EPzIVt/+L+Sk6FxPLq8S+vGZu4PZGvED4oBMf4gJrFU64SZNqV64UvyVLlIB41b2Kd75p2OTPFDeKtT1GBWPnSml9DSdl8/EeteG7QdM+1cj7fXc9xOMmk00sEGRQsYNtD4AsaJqAyO0ZZXGI9S9VLVLI02C5EUAIx2u7+Ygzqpq/gFMCWz+ImVnpywdblwIpVxULGUiN0deeMjQTmK29gxejUWn0TzJIhkKIhThYPKrP3U7rbpVJNnISYfUU0CAN1TWdJWj/TqiqpXViESjKgVJ6ZLfKr50lM1VtcOZ+cIpCwTKBQs3CegnLRgOG03e36yIIW0K3FdeoxfF9tbUNn/VzExZzMYnMFAUXFK8OcZJpfpSi6e3nRd36TuoqltMvJKtfTee/bQGVKDz68y+Qq/xcXTi+XQKEdx7IFwI00rvq+qFMFVxC1IXo0iH9u7tXUuPEKdRrRbTtuGRocJDfAG9OmrcQis15uVl5W2EIIRuvG0RW2+jps6tzcLl5/PXN4+GniI6B2pbn5kpuT5WXaB3YCXqomFHBMCG/WsBRunI77RRmVZ7xC4/r1NmD9nMfl3J9XjwPpKAaplQ/JXnjD1cNO9r0d/3VcbN6UhfFK3qdX98VdieOcKYUqGnHcPlGx3W7aw1SORpSDS2VVdOisFTwsg3JrOGmmGDO39hqsePM0f9CnoyQRnNPMXhSnyiwCCXhSbLsGqpS21dEEbDR5uaz3hjCSUceYgauduvzuMrvIIYvWSUuqTZOKkFaAgjBZlONydr7btCkwMg0MAZMuZZqWPfcBJWezDxuSsUQqcj5C2cQLHYa9YUCKVXCvaHgamCNVYgHpg0lAwh182MmMTLJ3asRBaq1YBV4AU0epE4kjDao+XCTqibgvqp3PJ3+Jy8UBYUDZX1d0NqY1dwrtElAjceh09HfATTqEmB7ivp5FrIQsTQJWJTi6B++qRLKmwFBwFGfIEsaeC4FndmOYBVrMvQD01yUFKCFhEYxsWDgIpXNX0x9bwpc9/EenmCqFzMVXEdAfin1Zsbsivb6WiYOH72LRObjfX8rM2Jdb5hocl+XL/3/85eejKj/+CCKcFL72ku1vFRxjnThU32u/DjSx3yia+A1a6+5qO8t44t0vO7lrGwA=") format("woff2")
 }
